@@ -11,12 +11,19 @@ import { Marquee } from "@/components/site/Marquee";
 import { Parallax } from "@/components/site/Parallax";
 import { Reveal } from "@/components/site/Reveal";
 import { SeasonShowcase } from "@/components/site/SeasonShowcase";
-import { PRODUCTS } from "@/data/products";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogQueryOptions } from "@/lib/catalog-query";
+import { CatalogLoading, CatalogError, CatalogNotFound } from "@/components/site/CatalogLoading";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { discountPercent, formatPrice } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions),
+  pendingComponent: CatalogLoading,
+  pendingMs: 100,
+  errorComponent: CatalogError,
+  notFoundComponent: CatalogNotFound,
   head: () => ({
     meta: [
       { title: "LALLY BOUTIQUE — Dəbli xanımların seçimi · Баку" },
@@ -71,10 +78,12 @@ function HomePage() {
   const { t, l, lang } = useLanguage();
   const heroRef = useHeroScroll();
 
-  const promo = [...PRODUCTS]
+  const { data } = useSuspenseQuery(catalogQueryOptions);
+  const promo = [...data.products]
+    .filter((p) => discountPercent(p.oldPrice, p.price) > 0)
     .sort((a, b) => discountPercent(b.oldPrice, b.price) - discountPercent(a.oldPrice, a.price))
     .slice(0, 3);
-  const maxOff = Math.max(0, ...PRODUCTS.map((p) => discountPercent(p.oldPrice, p.price)));
+  const maxOff = Math.max(0, ...data.products.map((p) => discountPercent(p.oldPrice, p.price)));
 
   return (
     <>
@@ -140,6 +149,7 @@ function HomePage() {
       <SeasonShowcase />
 
       {/* ---------------- PROMO / АКЦИИ ---------------- */}
+      {promo.length > 0 && <>
       <section className="bg-ink text-milk">
         <div className="mx-auto max-w-[1600px] px-5 pb-16 pt-20 md:px-10 md:pb-24 md:pt-28">
           <Reveal>
@@ -189,7 +199,7 @@ function HomePage() {
                     <span className="font-serif text-xl md:text-2xl">{l(p.name)}</span>
                     <span className="text-sm">
                       <span className="mr-2 text-muted-foreground line-through">{p.oldPrice}</span>
-                      <span className="font-semibold">{formatPrice(p.price)}</span>
+                      <span className="font-semibold">{formatPrice(p.price, p.currency)}</span>
                     </span>
                   </span>
                 </Link>
@@ -199,6 +209,7 @@ function HomePage() {
         </div>
       </section>
 
+      </>}
       {/* ---------------- WIDE IMAGE ---------------- */}
       <Reveal variant="clip">
         <Parallax speed={0.18} className="h-[60svh] md:h-[90svh]" innerClassName="scale-[1.3]">

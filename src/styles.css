@@ -88,6 +88,11 @@
 
   --shadow-float: drop-shadow(0 28px 26px oklch(0.15 0.004 270 / 0.14));
   --header-h: 4.25rem;
+  --swatch-red: #B0141E;
+  --swatch-blue: #305D96;
+  --swatch-green: #0F5132;
+  --swatch-pink: #D59BAF;
+  --swatch-beige: #E6DCC6;
 }
 
 @layer base {

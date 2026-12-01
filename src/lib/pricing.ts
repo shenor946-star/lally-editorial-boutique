@@ -4,6 +4,6 @@ export function discountPercent(oldPrice: number, price: number): number {
   return Math.round(((oldPrice - price) / oldPrice) * 100);
 }
 
-export function formatPrice(value: number): string {
-  return `${value} AZN`;
+export function formatPrice(value: number, currency = "AZN"): string {
+  return `${value} ${currency}`;
 }

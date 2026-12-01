@@ -2,7 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { ALL_SIZES, productKind, type ColorId, type Product, type Size } from "@/data/products";
+import { categoryLabel, productKind, type ColorId, type Product, type Size } from "@/data/products";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { saveEnquiry } from "@/lib/enquiries";
 import { discountPercent, formatPrice } from "@/lib/pricing";
@@ -51,14 +51,14 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
   // Pre-select when only one size exists; otherwise the customer chooses.
   const [size, setSize] = useState<Size | null>(product.sizes.length === 1 ? (product.sizes[0] ?? null) : null);
 
-  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0]!;
-  const photos = color.images;
+  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
+  const photos = color?.images ?? [];
   const at = wrap(photo, photos.length);
   const name = l(product.name);
-  const colorName = l(color.name);
+  const colorName = l(color?.name ?? { ru: "", az: "" });
   const off = discountPercent(product.oldPrice, product.price);
-  const waHref = size
-    ? whatsappLink(buildOrderMessage({ lang, kind: productKind(product), name, sku: product.sku, size, color: colorName }))
+  const waHref = size || product.sizes.length === 0
+    ? whatsappLink(buildOrderMessage({ lang, kind: productKind(product), name, sku: product.sku, ...(size ? { size } : {}), color: colorName }))
     : null;
 
   const prev = () => setPhoto((p) => wrap(p - 1, photos.length));
@@ -121,7 +121,7 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
       {/* Details */}
       <div className="flex flex-col px-6 py-10 md:px-12 md:py-16 lg:px-16">
         <p className="type-eyebrow text-muted-foreground">
-          {t.catalog.categories[product.category]}
+          {categoryLabel(product, t)}
           {product.isNew ? ` · ${t.catalog.isNew}` : ""}
         </p>
         <Dialog.Title className="mt-5 font-serif text-5xl leading-[0.95] md:text-6xl lg:text-7xl">{name}</Dialog.Title>
@@ -141,7 +141,7 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
           </legend>
           <ColorSwatches
             colors={product.colors}
-            value={color.id}
+            value={color?.id ?? ""}
             onChange={(id) => {
               setColorId(id);
               setPhoto(0);
@@ -154,7 +154,7 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
         <fieldset className="mt-6">
           <legend className="type-eyebrow">{t.catalog.chooseSize}</legend>
           <div className="mt-4 flex flex-wrap gap-2">
-            {ALL_SIZES.map((s) => {
+            {product.sizes.map((s) => {
               const available = product.sizes.includes(s);
               const active = size === s;
               return (
@@ -181,13 +181,13 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
 
         <div className="mt-10 flex flex-wrap items-end gap-x-5 gap-y-2">
           <div>
-            <p className="type-eyebrow text-muted-foreground">{t.catalog.newPrice}</p>
-            <p className="mt-1 font-serif text-5xl leading-none md:text-6xl">{formatPrice(product.price)}</p>
+            <p className="type-eyebrow text-muted-foreground">{off > 0 ? t.catalog.newPrice : t.catalog.currentPrice}</p>
+            <p className="mt-1 font-serif text-5xl leading-none md:text-6xl">{formatPrice(product.price, product.currency)}</p>
           </div>
-          <div className="pb-1">
+          {product.oldPrice > 0 && <div className="pb-1">
             <p className="type-eyebrow text-muted-foreground">{t.catalog.oldPrice}</p>
-            <p className="mt-1 text-lg text-muted-foreground line-through">{formatPrice(product.oldPrice)}</p>
-          </div>
+            <p className="mt-1 text-lg text-muted-foreground line-through">{formatPrice(product.oldPrice, product.currency)}</p>
+          </div>}
           {off > 0 && (
             <p className="pb-1.5 type-eyebrow">
               {t.catalog.discount} −{off}%
@@ -216,14 +216,9 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
             </button>
           )}
           <p className="mt-3 min-h-5 text-xs text-muted-foreground">
-            {size ? `${colorName} · ${t.catalog.size}: ${size}` : t.catalog.chooseSizeFirst}
+            {size ? `${colorName} · ${t.catalog.size}: ${size}` : product.sizes.length ? t.catalog.chooseSizeFirst : colorName}
           </p>
         </div>
-
-        <section className="mt-10 border-t border-border pt-6">
-          <h3 className="type-eyebrow">{t.catalog.fabric}</h3>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">{l(product.fabric)}</p>
-        </section>
 
         <p className="mt-auto pt-10 text-xs leading-relaxed text-muted-foreground">{t.catalog.note}</p>
       </div>

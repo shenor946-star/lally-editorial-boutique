@@ -39,6 +39,9 @@ const ru = {
     intro: "Платья, костюмы и вечерние образы. Выберите цвет, листайте фото и нажмите на модель, чтобы рассмотреть её ближе и выбрать размер.",
     count: (n: number) => `${n} ${plural(n, "модель", "модели", "моделей")}`,
     empty: "В этой категории пока нет моделей. Загляните чуть позже.",
+    loading: "Загружаем коллекцию…",
+    loadError: "Не удалось загрузить коллекцию. Пожалуйста, попробуйте позже.",
+    currentPrice: "Цена",
     all: "Все",
     categories: {
       dresses: "Платья",
@@ -155,6 +158,9 @@ const az: Dictionary = {
     intro: "Donlar, kostyumlar və axşam obrazları. Rəng seçin, fotoları vərəqləyin və ölçü seçmək üçün modelə toxunun.",
     count: (n: number) => `${n} model`,
     empty: "Bu kateqoriyada hələ model yoxdur. Bir az sonra yenidən baxın.",
+    loading: "Kolleksiya yüklənir…",
+    loadError: "Kolleksiyanı yükləmək mümkün olmadı. Bir az sonra yenidən cəhd edin.",
+    currentPrice: "Qiymət",
     all: "Hamısı",
     categories: {
       dresses: "Donlar",

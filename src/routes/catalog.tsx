@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { catalogQueryOptions } from "@/lib/catalog-query";
+import { CatalogLoading, CatalogError, CatalogNotFound } from "@/components/site/CatalogLoading";
 
 import { editorialButton } from "@/components/site/button-styles";
 import { ProductFigure } from "@/components/site/ProductFigure";
 import { ProductModal, type ModalSelection } from "@/components/site/ProductModal";
 import { Reveal } from "@/components/site/Reveal";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { FILTER_IDS, PRODUCTS, filterProducts, type FilterId } from "@/data/products";
+import { catalogCategories, filterProducts, type FilterId } from "@/data/products";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -16,8 +19,13 @@ type CatalogSearch = { category?: FilterId };
 export const Route = createFileRoute("/catalog")({
   validateSearch: (search: Record<string, unknown>): CatalogSearch => {
     const c = search["category"];
-    return typeof c === "string" && (FILTER_IDS as readonly string[]).includes(c) ? { category: c as FilterId } : {};
+    return typeof c === "string" && c.trim() ? { category: c.trim() } : {};
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQueryOptions),
+  pendingComponent: CatalogLoading,
+  pendingMs: 100,
+  errorComponent: CatalogError,
+  notFoundComponent: CatalogNotFound,
   head: () => ({
     meta: [
       { title: "Каталог — платья, костюмы, вечерняя одежда | LALLY BOUTIQUE" },
@@ -42,11 +50,12 @@ function CatalogPage() {
   const { t } = useLanguage();
   const { category } = Route.useSearch();
   const [selected, setSelected] = useState<ModalSelection | null>(null);
-  const items = filterProducts(PRODUCTS, category);
+  const { data } = useSuspenseQuery(catalogQueryOptions);
+  const items = filterProducts(data.products, category);
 
   const tabs: { id: FilterId | undefined; label: string }[] = [
     { id: undefined, label: t.catalog.all },
-    ...FILTER_IDS.map((id) => ({ id, label: t.catalog.categories[id] })),
+    ...catalogCategories(data.products, t),
   ];
 
   return (
@@ -104,7 +113,7 @@ function CatalogPage() {
       {/* Products */}
       <section className="mx-auto max-w-[1600px] px-5 pb-28 pt-6 md:px-10 md:pb-40 md:pt-6">
         {items.length === 0 ? (
-          <p className="py-32 text-center font-serif text-3xl italic text-muted-foreground">{t.catalog.empty}</p>
+          <p className="py-32 text-center font-serif text-3xl italic text-muted-foreground">{data.error ? t.catalog.loadError : t.catalog.empty}</p>
         ) : (
           <div
             key={category ?? "all"}

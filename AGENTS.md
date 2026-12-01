@@ -30,11 +30,11 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project structure (LALLY BOUTIQUE)
-- Products live only in `src/data/products.ts`; pages read from it, so the owner can add items without touching page code.
+- Inventory comes only from the public CSV URL in `src/config/catalog.ts`; PapaParse adaptation lives in `src/data/products.ts`, and home/catalog share a Query-backed server read with a one-minute cache; never seed or fall back to mock inventory.
 - All RU/AZ copy lives in `src/i18n/translations.ts` (AZ typed against RU so no key is missing); language is held in `LanguageProvider` and saved in localStorage.
 - WhatsApp links are built only via `src/lib/whatsapp.ts` (covered by `src/test/whatsapp.test.ts`); contact details live in `src/config/site.ts`.
 - Custom typography utilities must not start with `text-` (use `type-*`, `hollow-*`): tailwind-merge in `cn()` drops them when combined with text size/color classes.
 
 ## Project rules
-- Product photos live in `src/assets/products/<sku>/<colour>-<n>.<ext>` and are picked up by `import.meta.glob` in `src/data/products.ts`, so the owner adds colours/angles by dropping files, no imports.
+- Product images, arbitrary sizes, category tabs and colour names come from active CSV rows; repeated SKU rows merge into colour/photo galleries so cards remain unique.
 - Catalog photo switching uses `CrossfadeImage` (`src/components/site/ProductPhotos.tsx`), which loads only the visible photo and dissolves it over the previous one, to keep the grid light.

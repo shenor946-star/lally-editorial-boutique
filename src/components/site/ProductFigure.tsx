@@ -21,21 +21,21 @@ type Props = {
 /** Lookbook card: studio photo with colour swatches and a swipeable mini-gallery. */
 export function ProductFigure({ product, index, onOpen, className }: Props) {
   const { t, l, lang } = useLanguage();
-  const [colorId, setColorId] = useState<ColorId>(product.colors[0]!.id);
+  const [colorId, setColorId] = useState<ColorId>(product.colors[0]?.id ?? "");
   const [photo, setPhoto] = useState(0);
 
-  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0]!;
-  const photos = color.images;
+  const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
+  const photos = color?.images ?? [];
   const current = photos[wrap(photo, photos.length)] ?? product.image;
   const name = l(product.name);
-  const colorName = l(color.name);
+  const colorName = l(color?.name ?? { ru: "", az: "" });
   const off = discountPercent(product.oldPrice, product.price);
   const waText = buildOrderMessage({ lang, kind: productKind(product), name, sku: product.sku, color: colorName });
 
   const prev = () => setPhoto((p) => wrap(p - 1, photos.length));
   const next = () => setPhoto((p) => wrap(p + 1, photos.length));
   const swipe = useSwipe(prev, next);
-  const open = () => onOpen(product, color.id, wrap(photo, photos.length));
+  const open = () => onOpen(product, color?.id ?? "", wrap(photo, photos.length));
 
   return (
     <article className={cn("group relative", className)}>
@@ -82,7 +82,7 @@ export function ProductFigure({ product, index, onOpen, className }: Props) {
       <div className="relative mt-3 flex items-center justify-between gap-2">
         <ColorSwatches
           colors={product.colors}
-          value={color.id}
+          value={color?.id ?? ""}
           onChange={(id) => {
             setColorId(id);
             setPhoto(0);
@@ -104,8 +104,8 @@ export function ProductFigure({ product, index, onOpen, className }: Props) {
         </h3>
         <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{l(product.description)}</p>
         <div className="mt-3 flex items-baseline gap-3">
-          <span className="text-lg font-semibold">{formatPrice(product.price)}</span>
-          <span className="text-sm text-muted-foreground line-through">{formatPrice(product.oldPrice)}</span>
+          <span className="text-lg font-semibold">{formatPrice(product.price, product.currency)}</span>
+          {product.oldPrice > 0 && <span className="text-sm text-muted-foreground line-through">{formatPrice(product.oldPrice, product.currency)}</span>}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="button" onClick={open} className="type-eyebrow underline-offset-[6px] hover:underline">
