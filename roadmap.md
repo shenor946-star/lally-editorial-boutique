@@ -8,4 +8,6 @@
 - [ ] Real extra angles per colour (current 2nd/3rd photos are crops of the main shot) — waits on the owner's photos
 - [ ] Confirmed fabric/care texts, Instagram link and delivery times — wait on the owner
 
-- [ ] Remove all demo products; load only active rows from public Lally CSV using PapaParse; dynamic categories, prices, colours, sizes, loading/error states; verify catalog and home
+- [x] Remove all demo products; load only active rows from public Lally CSV using PapaParse; dynamic categories, prices, colours, sizes, loading/error states; verify catalog and home
+
+- [x] Support semicolon-separated image galleries, uncropped catalog/modal photos, and remove SeasonShowcase from home

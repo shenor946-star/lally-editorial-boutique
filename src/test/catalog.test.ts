@@ -65,6 +65,18 @@ describe("public Lally inventory", () => {
     expect(products[0]?.colors.map((c) => c.name.ru)).toEqual(["Чёрный", "Qara"]);
     expect(products[0]?.colors[0]?.images).toEqual([row.image, "https://example.com/detail.jpg"]);
   });
+  it("splits semicolon-separated photos, trims spaces and keeps the first as the catalog image", () => {
+    const p = parseProductsCsv(csv([{ ...row, image: " https://example.com/front.jpg ; https://example.com/back.jpg ; ; https://example.com/detail.jpg " }]))[0];
+    expect(p?.image).toBe("https://example.com/front.jpg");
+    expect(p?.colors[0]?.images).toEqual(["https://example.com/front.jpg", "https://example.com/back.jpg", "https://example.com/detail.jpg"]);
+  });
+  it("keeps a single photo as a one-item gallery", () => {
+    expect(parseProductsCsv(csv([row]))[0]?.colors[0]?.images).toEqual([row.image]);
+  });
+  it("merges photo lists for the same SKU/colour without losing angles", () => {
+    const p = parseProductsCsv(csv([row, { ...row, image: `${row.image}; https://example.com/detail.jpg; https://example.com/back.jpg` }]))[0];
+    expect(p?.colors[0]?.images).toEqual([row.image, "https://example.com/detail.jpg", "https://example.com/back.jpg"]);
+  });
   it("rejects missing/malformed column headers rather than rendering empty cards", () => {
     expect(() => parseProductsCsv("title,price\nTest,145")).toThrow("Invalid catalog CSV");
   });

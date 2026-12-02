@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import boutiqueImg from "@/assets/editorial-boutique.webp";
@@ -10,7 +10,6 @@ import { editorialButton } from "@/components/site/button-styles";
 import { Marquee } from "@/components/site/Marquee";
 import { Parallax } from "@/components/site/Parallax";
 import { Reveal } from "@/components/site/Reveal";
-import { SeasonShowcase } from "@/components/site/SeasonShowcase";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { catalogQueryOptions } from "@/lib/catalog-query";
 import { CatalogLoading, CatalogError, CatalogNotFound } from "@/components/site/CatalogLoading";
@@ -133,10 +132,6 @@ function HomePage() {
                 <span>{t.home.cta}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover/btn:translate-x-1" strokeWidth={1.5} />
               </Link>
-              <a href="#season" className="hidden items-center gap-2 type-eyebrow text-muted-foreground md:flex">
-                <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.5} />
-                {t.home.scroll}
-              </a>
             </div>
           </div>
         </div>
@@ -144,9 +139,6 @@ function HomePage() {
 
       {/* ---------------- MARQUEE ---------------- */}
       <Marquee className="bg-ink py-5 font-display text-4xl text-milk md:py-7 md:text-6xl" />
-
-      {/* ---------------- SEASON / INFO ---------------- */}
-      <SeasonShowcase />
 
       {/* ---------------- PROMO / АКЦИИ ---------------- */}
       {promo.length > 0 && <>

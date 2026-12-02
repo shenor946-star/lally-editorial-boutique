@@ -78,8 +78,8 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
   return (
     <div className="grid min-h-full md:grid-cols-[1.15fr_1fr]">
       {/* Gallery */}
-      <div className="relative flex flex-col bg-secondary md:sticky md:top-0 md:h-[calc(100svh-2rem)] lg:h-[calc(100svh-4rem)]">
-        <div className="relative min-h-[68svh] flex-1 overflow-hidden [touch-action:pan-y] md:min-h-0" {...swipe.handlers}>
+      <div className="relative flex min-w-0 flex-col bg-secondary md:sticky md:top-0 md:h-[calc(100svh-2rem)] lg:h-[calc(100svh-4rem)]">
+        <div className="relative aspect-[3/4] overflow-hidden [touch-action:pan-y] md:aspect-auto md:min-h-0 md:flex-1" {...swipe.handlers}>
           <CrossfadeImage src={photos[at] ?? product.image} alt={`${name} — ${colorName}`} eager className="animate-fade-up" />
           {off > 0 && (
             <span className="absolute left-5 top-5 bg-ink px-3 py-1.5 type-eyebrow text-milk md:left-8 md:top-8">−{off}%</span>
@@ -95,8 +95,8 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
         </div>
 
         {photos.length > 1 && (
-          <div className="flex items-center gap-2 px-5 py-3 md:px-8 md:py-4">
-            <div className="flex gap-2">
+          <div className="flex shrink-0 items-center gap-2 px-5 py-3 md:px-8 md:py-4">
+            <div className="flex min-w-0 gap-2 overflow-x-auto p-1">
               {photos.map((src, i) => (
                 <button
                   key={src}
@@ -105,15 +105,15 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
                   aria-label={t.catalog.photoOf(i + 1, photos.length)}
                   aria-current={i === at ? "true" : undefined}
                   className={cn(
-                    "relative h-16 w-12 overflow-hidden transition-opacity duration-300 md:h-20 md:w-16",
+                    "relative h-16 w-12 shrink-0 overflow-hidden bg-secondary transition-opacity duration-300 md:h-20 md:w-[60px]",
                     i === at ? "opacity-100 ring-1 ring-ink" : "opacity-55 hover:opacity-100",
                   )}
                 >
-                  <img src={src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                  <img src={src} alt="" loading="lazy" className="h-full w-full object-contain object-center" />
                 </button>
               ))}
             </div>
-            <PhotoIndicator count={photos.length} index={at} className="ml-auto hidden w-24 md:flex" />
+            <PhotoIndicator count={photos.length} index={at} className="ml-auto hidden w-24 shrink-0 md:flex" />
           </div>
         )}
       </div>

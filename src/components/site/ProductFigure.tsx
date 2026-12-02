@@ -8,7 +8,7 @@ import { discountPercent, formatPrice } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
 
-import { ColorSwatches, CrossfadeImage, PhotoArrows, PhotoIndicator, useSwipe, wrap } from "./ProductPhotos";
+import { ColorSwatches, CrossfadeImage } from "./ProductPhotos";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 type Props = {
@@ -22,31 +22,27 @@ type Props = {
 export function ProductFigure({ product, index, onOpen, className }: Props) {
   const { t, l, lang } = useLanguage();
   const [colorId, setColorId] = useState<ColorId>(product.colors[0]?.id ?? "");
-  const [photo, setPhoto] = useState(0);
 
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
   const photos = color?.images ?? [];
-  const current = photos[wrap(photo, photos.length)] ?? product.image;
+  const current = photos[0] ?? product.image;
   const name = l(product.name);
   const colorName = l(color?.name ?? { ru: "", az: "" });
   const off = discountPercent(product.oldPrice, product.price);
   const waText = buildOrderMessage({ lang, kind: productKind(product), name, sku: product.sku, color: colorName });
 
-  const prev = () => setPhoto((p) => wrap(p - 1, photos.length));
-  const next = () => setPhoto((p) => wrap(p + 1, photos.length));
-  const swipe = useSwipe(prev, next);
-  const open = () => onOpen(product, color?.id ?? "", wrap(photo, photos.length));
+  const open = () => onOpen(product, color?.id ?? "", 0);
 
   return (
     <article className={cn("group relative", className)}>
-      <div className="relative overflow-hidden bg-secondary [touch-action:pan-y]" {...swipe.handlers}>
+      <div className="relative overflow-hidden bg-secondary">
         <button
           type="button"
-          onClick={() => !swipe.consumed() && open()}
+          onClick={open}
           className="relative block w-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           aria-label={`${name} — ${t.catalog.details}`}
         >
-          <span className="relative block aspect-[4/5] transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.05] motion-reduce:transition-none">
+          <span className="relative block aspect-[3/4]">
             <CrossfadeImage src={current} alt={`${name} — ${colorName}`} eager={index < 3} />
           </span>
           <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/45 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
@@ -62,21 +58,6 @@ export function ProductFigure({ product, index, onOpen, className }: Props) {
           </span>
         </button>
 
-        {photos.length > 1 && (
-          <>
-            <PhotoArrows
-              onPrev={prev}
-              onNext={next}
-              className="hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-within:opacity-100 md:flex"
-            />
-            <PhotoIndicator
-              count={photos.length}
-              index={wrap(photo, photos.length)}
-              onSelect={setPhoto}
-              className="absolute inset-x-3 bottom-1 md:inset-x-4"
-            />
-          </>
-        )}
       </div>
 
       <div className="relative mt-3 flex items-center justify-between gap-2">
@@ -85,7 +66,6 @@ export function ProductFigure({ product, index, onOpen, className }: Props) {
           value={color?.id ?? ""}
           onChange={(id) => {
             setColorId(id);
-            setPhoto(0);
           }}
           className="-ml-2.5"
         />

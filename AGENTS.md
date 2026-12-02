@@ -37,4 +37,5 @@ use the editor.
 
 ## Project rules
 - Product images, arbitrary sizes, category tabs and colour names come from active CSV rows; repeated SKU rows merge into colour/photo galleries so cards remain unique.
+- Split CSV image cells on semicolons and trim URLs; cards use each colour's first photo and the modal browses its full list, preserving the sheet's order.
 - Catalog photo switching uses `CrossfadeImage` (`src/components/site/ProductPhotos.tsx`), which loads only the visible photo and dissolves it over the previous one, to keep the grid light.

@@ -70,16 +70,17 @@ export function parseProductsCsv(csv: string): Product[] {
     const title = cell("title");
     const category = normalizeCategory(cell("category"));
     const price = numberCell(cell("price"));
-    const image = cell("image");
-    if (!sku || !title || !category || !Number.isFinite(price) || price < 0 || !/^https?:\/\//i.test(image)) continue;
+    const images = [...new Set(cell("image").split(";").map((url) => url.trim()).filter((url) => /^https?:\/\//i.test(url)))];
+    const image = images[0];
+    if (!sku || !title || !category || !Number.isFinite(price) || price < 0 || !image) continue;
     const old = numberCell(cell("old_price"));
     const color = cell("color");
     const sizes = [...new Set(cell("sizes").split(/[,;|]/).map((s) => s.trim()).filter(Boolean))];
-    const variant: ProductColor = { id: normalize(color), name: localized(color), swatch: shade(color), images: [image] };
+    const variant: ProductColor = { id: normalize(color), name: localized(color), swatch: shade(color), images };
     const existing = products.get(sku);
     if (existing) {
       const same = existing.colors.find((c) => c.id === variant.id);
-      if (same) { if (!same.images.includes(image)) same.images.push(image); }
+      if (same) same.images = [...new Set([...same.images, ...images])];
       else existing.colors.push(variant);
       existing.sizes = [...new Set([...existing.sizes, ...sizes])];
       existing.isNew ||= cell("is_new").toLowerCase() === "true";

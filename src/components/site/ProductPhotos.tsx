@@ -57,7 +57,7 @@ export function CrossfadeImage({
             if (el && !layer.shown && el.complete && el.naturalWidth > 0) queueMicrotask(() => reveal(layer.id));
           }}
           className={cn(
-            "absolute inset-0 h-full w-full select-none object-cover object-top transition-opacity duration-500 ease-[var(--ease-soft)] motion-reduce:duration-0",
+            "absolute inset-0 h-full w-full select-none object-contain object-center transition-opacity duration-500 ease-[var(--ease-soft)] motion-reduce:duration-0",
             layer.shown ? "opacity-100" : "opacity-0",
             className,
           )}
