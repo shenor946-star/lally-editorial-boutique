@@ -26,6 +26,7 @@ export type Database = {
           sku: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
