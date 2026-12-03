@@ -144,7 +144,12 @@ function CatalogPage() {
         </div>
       </section>
 
-      <ProductModal selection={selected} onClose={() => setSelected(null)} />
+      <ProductModal
+        selection={selected}
+        products={items}
+        onNavigate={(product) => setSelected({ product, color: product.colors[0]?.id ?? "", photo: 0 })}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

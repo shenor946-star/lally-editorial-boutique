@@ -280,6 +280,34 @@
   }
 }
 
+/* ---------- Product-to-product modal transition ---------- */
+@keyframes product-next {
+  from {
+    opacity: 0;
+    transform: translate3d(2.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes product-previous {
+  from {
+    opacity: 0;
+    transform: translate3d(-2.5rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-product-next {
+  animation: product-next 0.55s var(--ease-soft) both;
+}
+@utility animate-product-previous {
+  animation: product-previous 0.55s var(--ease-soft) both;
+}
+
 /* ---------- Reduced motion: everything static ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

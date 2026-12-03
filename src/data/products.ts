@@ -109,6 +109,14 @@ export function filterProducts(products: Product[], filter?: FilterId): Product[
   return products.filter((p) => p.category === filter);
 }
 
+/** Previous/next model in the supplied (already filtered) catalog order, wrapping at either end. */
+export function productAtOffset(products: Product[], sku: string, direction: -1 | 1): Product | null {
+  if (products.length < 2) return null;
+  const index = products.findIndex((product) => product.sku === sku);
+  if (index < 0) return null;
+  return products[(index + direction + products.length) % products.length] ?? null;
+}
+
 export function catalogCategories(products: Product[], dictionary: Dictionary) {
   const unique = new Map<string, string>();
   for (const product of products) unique.set(product.category, categoryLabel(product, dictionary));

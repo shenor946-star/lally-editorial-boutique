@@ -11,3 +11,4 @@
 - [x] Remove all demo products; load only active rows from public Lally CSV using PapaParse; dynamic categories, prices, colours, sizes, loading/error states; verify catalog and home
 
 - [x] Support semicolon-separated image galleries, uncropped catalog/modal photos, and remove SeasonShowcase from home
+- [x] Add looping swipe/arrow product navigation inside the filtered catalog modal, with counter, reset state and gallery conflict prevention

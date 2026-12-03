@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { describe, expect, it, vi } from "vitest";
-import { catalogCategories, filterProducts, normalizeCategory, parseProductsCsv } from "@/data/products";
+import { catalogCategories, filterProducts, normalizeCategory, parseProductsCsv, productAtOffset } from "@/data/products";
 import { dictionaries } from "@/i18n/translations";
 import { readCatalog } from "@/lib/catalog-source";
 import { discountPercent, formatPrice } from "@/lib/pricing";
@@ -76,6 +76,18 @@ describe("public Lally inventory", () => {
   it("merges photo lists for the same SKU/colour without losing angles", () => {
     const p = parseProductsCsv(csv([row, { ...row, image: `${row.image}; https://example.com/detail.jpg; https://example.com/back.jpg` }]))[0];
     expect(p?.colors[0]?.images).toEqual([row.image, "https://example.com/detail.jpg", "https://example.com/back.jpg"]);
+  });
+  it("loops within the supplied filtered products in both directions", () => {
+    const products = parseProductsCsv(csv([
+      row,
+      { ...row, sku: "LB-010" },
+      { ...row, sku: "SUIT-1", category: "suits" },
+    ]));
+    const dresses = filterProducts(products, "dresses");
+    expect(productAtOffset(dresses, "LB-010", 1)?.sku).toBe("LB-009");
+    expect(productAtOffset(dresses, "LB-009", -1)?.sku).toBe("LB-010");
+    expect(productAtOffset(dresses, "SUIT-1", 1)).toBeNull();
+    expect(productAtOffset([products[0]!], "LB-009", 1)).toBeNull();
   });
   it("rejects missing/malformed column headers rather than rendering empty cards", () => {
     expect(() => parseProductsCsv("title,price\nTest,145")).toThrow("Invalid catalog CSV");

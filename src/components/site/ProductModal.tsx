@@ -1,8 +1,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import { categoryLabel, productKind, type ColorId, type Product, type Size } from "@/data/products";
+import { categoryLabel, productAtOffset, productKind, type ColorId, type Product, type Size } from "@/data/products";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { saveEnquiry } from "@/lib/enquiries";
 import { discountPercent, formatPrice } from "@/lib/pricing";
@@ -17,20 +17,52 @@ export type ModalSelection = { product: Product; color: ColorId; photo: number }
 
 type Props = {
   selection: ModalSelection | null;
+  products: Product[];
+  onNavigate: (product: Product) => void;
   onClose: () => void;
 };
 
-export function ProductModal({ selection, onClose }: Props) {
+export function ProductModal({ selection, products, onNavigate, onClose }: Props) {
   const { t } = useLanguage();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [direction, setDirection] = useState<-1 | 1>(1);
+  const productIndex = selection ? products.findIndex((product) => product.sku === selection.product.sku) : -1;
+  const canNavigate = productIndex >= 0 && products.length > 1;
+
+  const navigate = (nextDirection: -1 | 1) => {
+    if (!selection) return;
+    const product = productAtOffset(products, selection.product.sku, nextDirection);
+    if (!product) return;
+    setDirection(nextDirection);
+    onNavigate(product);
+  };
+
+  useEffect(() => {
+    // Dialog.Content owns scrolling on both phone and desktop.
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [selection?.product.sku]);
+
   return (
     <Dialog.Root open={!!selection} onOpenChange={(o) => !o && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[60] bg-ink/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <Dialog.Content
-          className="fixed inset-0 z-[70] overflow-y-auto bg-background outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-8 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-700 md:inset-4 lg:inset-8"
+          ref={contentRef}
+          className="fixed inset-0 z-[70] overflow-x-hidden overflow-y-auto bg-background outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-bottom-8 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:duration-700 md:inset-4 lg:inset-8"
           aria-describedby={undefined}
         >
-          {selection && <ModalBody key={selection.product.sku} {...selection} />}
+          {selection && (
+            <ModalBody
+              key={selection.product.sku}
+              {...selection}
+              direction={direction}
+              productIndex={productIndex}
+              productCount={products.length}
+              canNavigate={canNavigate}
+              onPreviousProduct={() => navigate(-1)}
+              onNextProduct={() => navigate(1)}
+            />
+          )}
 
           <Dialog.Close
             className="fixed right-5 top-5 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-background/80 backdrop-blur transition-colors hover:bg-ink hover:text-milk md:right-10 md:top-10 lg:right-14 lg:top-14"
@@ -44,7 +76,26 @@ export function ProductModal({ selection, onClose }: Props) {
   );
 }
 
-function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalSelection) {
+type ModalBodyProps = ModalSelection & {
+  direction: -1 | 1;
+  productIndex: number;
+  productCount: number;
+  canNavigate: boolean;
+  onPreviousProduct: () => void;
+  onNextProduct: () => void;
+};
+
+function ModalBody({
+  product,
+  color: initialColor,
+  photo: initialPhoto,
+  direction,
+  productIndex,
+  productCount,
+  canNavigate,
+  onPreviousProduct,
+  onNextProduct,
+}: ModalBodyProps) {
   const { t, l, lang } = useLanguage();
   const [colorId, setColorId] = useState<ColorId>(initialColor);
   const [photo, setPhoto] = useState(initialPhoto);
@@ -64,6 +115,7 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
   const prev = () => setPhoto((p) => wrap(p - 1, photos.length));
   const next = () => setPhoto((p) => wrap(p + 1, photos.length));
   const swipe = useSwipe(prev, next);
+  const productSwipe = useSwipe(onPreviousProduct, onNextProduct);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -76,10 +128,27 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
   }, [photos.length]);
 
   return (
-    <div className="grid min-h-full md:grid-cols-[1.15fr_1fr]">
+    <div
+      {...productSwipe.handlers}
+      className={cn(
+        "grid min-h-full [touch-action:pan-y] md:grid-cols-[1.15fr_1fr]",
+        direction === 1 ? "animate-product-next" : "animate-product-previous",
+      )}
+    >
       {/* Gallery */}
       <div className="relative flex min-w-0 flex-col bg-secondary md:sticky md:top-0 md:h-[calc(100svh-2rem)] lg:h-[calc(100svh-4rem)]">
-        <div className="relative aspect-[3/4] overflow-hidden [touch-action:pan-y] md:aspect-auto md:min-h-0 md:flex-1" {...swipe.handlers}>
+        <div
+          className="relative aspect-[3/4] overflow-hidden [touch-action:pan-y] md:aspect-auto md:min-h-0 md:flex-1"
+          {...swipe.handlers}
+          onTouchStart={(event) => {
+            event.stopPropagation();
+            swipe.handlers.onTouchStart(event);
+          }}
+          onTouchEnd={(event) => {
+            event.stopPropagation();
+            swipe.handlers.onTouchEnd(event);
+          }}
+        >
           <CrossfadeImage src={photos[at] ?? product.image} alt={`${name} — ${colorName}`} eager className="animate-fade-up" />
           {off > 0 && (
             <span className="absolute left-5 top-5 bg-ink px-3 py-1.5 type-eyebrow text-milk md:left-8 md:top-8">−{off}%</span>
@@ -118,8 +187,31 @@ function ModalBody({ product, color: initialColor, photo: initialPhoto }: ModalS
         )}
       </div>
 
-      {/* Details */}
+      {/* Details: horizontal swipes here change models; the gallery above keeps photo swipes. */}
       <div className="flex flex-col px-6 py-10 md:px-12 md:py-16 lg:px-16">
+        {canNavigate && (
+          <nav aria-label={t.catalog.productNavigation} className="mb-8 flex items-center justify-between border-b border-border pb-4">
+            <button
+              type="button"
+              onClick={onPreviousProduct}
+              aria-label={t.catalog.prevProduct}
+              className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 hover:bg-secondary"
+            >
+              <ChevronLeft className="h-5 w-5" strokeWidth={1.25} />
+            </button>
+            <p aria-live="polite" aria-atomic="true" className="font-display text-lg tabular-nums text-muted-foreground">
+              {String(productIndex + 1).padStart(2, "0")} / {String(productCount).padStart(2, "0")}
+            </p>
+            <button
+              type="button"
+              onClick={onNextProduct}
+              aria-label={t.catalog.nextProduct}
+              className="flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-300 hover:bg-secondary"
+            >
+              <ChevronRight className="h-5 w-5" strokeWidth={1.25} />
+            </button>
+          </nav>
+        )}
         <p className="type-eyebrow text-muted-foreground">
           {categoryLabel(product, t)}
           {product.isNew ? ` · ${t.catalog.isNew}` : ""}
